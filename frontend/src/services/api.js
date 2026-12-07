@@ -1,27 +1,81 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8083/api/v1';
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
-  headers: { 'Content-Type': 'application/json' }
+  timeout: 8000,
+  headers: { 'Content-Type': 'application/json' },
 });
 
-export const submitQuoteRequest = async (payload) => {
-  const { data } = await api.post('/quotes', payload);
-  return data;
-};
+function extractError(err, fallback) {
+  const serverMsg = err?.response?.data?.message || err?.response?.data?.error;
+  return new Error(serverMsg || err?.message || fallback);
+}
 
-export const fetchCranes = async () => {
-  const { data } = await api.get('/cranes');
-  return data;
-};
+export async function fetchCranes() {
+  try {
+    const { data } = await api.get('/cranes');
+    return data;
+  } catch (err) {
+    throw extractError(err, 'Unable to load crane fleet');
+  }
+}
 
-export const createCrane = async (payload) => {
-  const { data } = await api.post('/cranes', payload);
-  return data;
-};
+export async function createCrane(payload) {
+  try {
+    const { data } = await api.post('/cranes', payload);
+    return data;
+  } catch (err) {
+    throw extractError(err, 'Unable to register crane');
+  }
+}
 
-export const deleteCraneById = async (id) => {
-  await api.delete(`/cranes/${id}`);
-};
+export async function updateCraneStatus(id, status) {
+  try {
+    const { data } = await api.patch(`/cranes/${id}/status`, null, {
+      params: { status },
+    });
+    return data;
+  } catch (err) {
+    throw extractError(err, 'Unable to update crane status');
+  }
+}
+
+export async function deleteCraneById(id) {
+  try {
+    await api.delete(`/cranes/${id}`);
+  } catch (err) {
+    throw extractError(err, 'Unable to delete crane');
+  }
+}
+
+export async function fetchQuotes() {
+  try {
+    const { data } = await api.get('/quotes');
+    return data;
+  } catch (err) {
+    throw extractError(err, 'Unable to load quote requests');
+  }
+}
+
+export async function submitQuoteRequest(payload) {
+  try {
+    const { data } = await api.post('/quotes', payload);
+    return data;
+  } catch (err) {
+    throw extractError(err, 'Unable to submit quote request');
+  }
+}
+
+export async function updateQuoteStatus(id, status) {
+  try {
+    const { data } = await api.patch(`/quotes/${id}/status`, null, {
+      params: { status },
+    });
+    return data;
+  } catch (err) {
+    throw extractError(err, 'Unable to update quote status');
+  }
+}
