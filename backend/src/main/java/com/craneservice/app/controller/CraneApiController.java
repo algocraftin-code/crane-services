@@ -1,39 +1,63 @@
 package com.craneservice.app.controller;
 
-import com.craneservice.app.entity.*;
-import com.craneservice.app.repository.*;
+import com.craneservice.app.entity.Crane;
+import com.craneservice.app.entity.QuoteRequest;
+import com.craneservice.app.service.CraneFleetService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1")
 @CrossOrigin(origins = "*")
 @RequiredArgsConstructor
 public class CraneApiController {
-    private final CraneRepository craneRepo;
-    private final QuoteRequestRepository quoteRepo;
+
+    private final CraneFleetService fleetService;
+
+    @GetMapping("/health")
+    public Map<String, Object> health() {
+        return Map.of("status", "UP", "service", "crane-dispatch-api");
+    }
 
     @GetMapping("/cranes")
-    public List<Crane> getAllCranes() { return craneRepo.findAll(); }
+    public List<Crane> getAllCranes() {
+        return fleetService.listCranes();
+    }
 
     @PostMapping("/cranes")
-    public Crane addCrane(@RequestBody Crane crane) { return craneRepo.save(crane); }
+    @ResponseStatus(HttpStatus.CREATED)
+    public Crane addCrane(@Valid @RequestBody Crane crane) {
+        return fleetService.registerCrane(crane);
+    }
+
+    @PatchMapping("/cranes/{id}/status")
+    public Crane updateCraneStatus(@PathVariable Long id, @RequestParam String status) {
+        return fleetService.updateCraneStatus(id, status);
+    }
 
     @DeleteMapping("/cranes/{id}")
-    public void deleteCrane(@PathVariable Long id) { craneRepo.deleteById(id); }
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteCrane(@PathVariable Long id) {
+        fleetService.deleteCrane(id);
+    }
 
     @PostMapping("/quotes")
-    public QuoteRequest submitQuote(@Valid @RequestBody QuoteRequest quote) { return quoteRepo.save(quote); }
+    @ResponseStatus(HttpStatus.CREATED)
+    public QuoteRequest submitQuote(@Valid @RequestBody QuoteRequest quote) {
+        return fleetService.submitQuote(quote);
+    }
 
     @GetMapping("/quotes")
-    public List<QuoteRequest> getAllQuotes() { return quoteRepo.findAll(); }
+    public List<QuoteRequest> getAllQuotes() {
+        return fleetService.listQuotes();
+    }
 
     @PatchMapping("/quotes/{id}/status")
     public QuoteRequest updateStatus(@PathVariable Long id, @RequestParam String status) {
-        QuoteRequest q = quoteRepo.findById(id).orElseThrow();
-        q.setStatus(status);
-        return quoteRepo.save(q);
+        return fleetService.updateQuoteStatus(id, status);
     }
 }
