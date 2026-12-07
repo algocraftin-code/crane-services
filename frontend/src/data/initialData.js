@@ -1,147 +1,188 @@
 export const INITIAL_CRANES = [
   {
     id: 1,
-    modelName: "ACE FX 150 Farana",
-    type: "FARANA",
-    capacity: "[CAPACITY_TONS]",
-    boomLength: "[BOOM_LENGTH]",
-    status: "AVAILABLE",
-    imageUrl: "https://www.nagpurcranes.in/assets/farana-crane.webp",
-    description: "Pick-and-carry Farana crane engineered for heavy structural erection, factory shed work, and steel beam hoisting."
+    modelName: 'Escorts F15 4x4 Farana',
+    type: 'FARANA',
+    capacity: '14 Tons',
+    boomLength: '18.2m Telescopic',
+    status: 'AVAILABLE',
+    imageUrl: '/images/escorts-f15-fleet.jpg',
+    description:
+      '4x4 pick-and-carry Escorts F15 crane built for rugged site mobility, PEB steel erection, and heavy pipeline lifts.',
   },
   {
     id: 2,
-    modelName: "Escorts Hydra 14",
-    type: "HYDRA",
-    capacity: "[CAPACITY_TONS]",
-    boomLength: "[BOOM_LENGTH]",
-    status: "AVAILABLE",
-    imageUrl: "https://images.tractorjunction.com/Infrajunction-prod/ESCORTS_HYDRA_14_1_cb34302fef.webp?format=webp&quality=40",
-    description: "Maneuverable articulated Hydra crane suited for warehouse loading, unloading, and tight-space plant operations."
+    modelName: 'ACE 14XW Hydra',
+    type: 'HYDRA',
+    capacity: '14 Tons',
+    boomLength: '14.0m Hydraulic',
+    status: 'AVAILABLE',
+    imageUrl: '/images/ace-14xw-truss.jpg',
+    description:
+      'Agile ACE 14XW crane suited for industrial shed truss erection, yard shifting, and factory operations.',
   },
   {
     id: 3,
-    modelName: "ACE F210 Heavy Farana",
-    type: "FARANA",
-    capacity: "[CAPACITY_TONS]",
-    boomLength: "[BOOM_LENGTH]",
-    status: "ON_DUTY",
-    imageUrl: "https://images.tractorjunction.com/Infrajunction-prod/ace_f_2101694001209_5840a510e6.jpg?format=webp",
-    description: "High-capacity Farana crane built for heavy machinery installation, transformer placement, and infrastructure girders."
+    modelName: 'ACE 12XW Hydra',
+    type: 'HYDRA',
+    capacity: '12 Tons',
+    boomLength: '12.0m Hydraulic',
+    status: 'AVAILABLE',
+    imageUrl: '/images/ace-12xw-dg-lift.jpg',
+    description:
+      'Precision 12-ton ACE crane ideal for DG generator placement, transformer unloading, and compact industrial bays.',
   },
   {
     id: 4,
-    modelName: "Escorts Hydra 12",
-    type: "HYDRA",
-    capacity: "[CAPACITY_TONS]",
-    boomLength: "[BOOM_LENGTH]",
-    status: "AVAILABLE",
-    imageUrl: "https://tse4.mm.bing.net/th/id/OIP.vhN_PPGT13xhH8wAorLG6gHaIN?r=0&pid=Api&h=220&P=0",
-    description: "Versatile Hydra crane for daily industrial logistics, container handling, and construction site support."
-  }
+    modelName: 'Escorts F-15 Utility & Basket',
+    type: 'FARANA',
+    capacity: '15 Tons',
+    boomLength: '18.5m + Man-Basket',
+    status: 'ON_DUTY',
+    imageUrl: '/images/escorts-f15-basket.jpg',
+    description:
+      'Versatile Escorts F-15 rig equipped for heavy plant maintenance, high-reach aerial basket work, and industrial erection.',
+  },
 ];
 
 export const INITIAL_SERVICES = [
   {
     id: 1,
-    title: "Hydra Crane Services",
-    badge: "Hydra Fleet",
-    description: "Agile articulated Hydra cranes for fast loading, unloading, and shop-floor material handling."
+    title: 'Hydra Crane Services',
+    badge: '12T–14T ACE Fleet',
+    imageUrl: '/images/ace-14xw-truss.jpg',
+    description:
+      'Agile ACE 12XW & 14XW Hydra cranes for fast loading, unloading, and shop-floor machinery placement.',
   },
   {
     id: 2,
-    title: "Farana Crane Services",
-    badge: "Farana Fleet",
-    description: "High-stability pick-and-carry Farana cranes with extended boom reach for heavy erection work."
+    title: 'Farana Crane Services',
+    badge: 'Escorts F15 4x4',
+    imageUrl: '/images/escorts-f15-fleet.jpg',
+    description:
+      'High-stability 4x4 pick-and-carry Farana cranes with extended boom reach for rugged industrial terrain.',
   },
   {
     id: 3,
-    title: "Crane Rental",
-    badge: "Shift / Daily / Monthly",
-    description: "Flexible short-term and long-term crane rental contracts complete with experienced operators."
+    title: 'PEB & Steel Shed Erection',
+    badge: 'Structural Hoisting',
+    imageUrl: '/images/shed-erection-f15.jpg',
+    description:
+      'Safe hoisting and alignment of heavy steel trusses, roof purlins, and factory shed columns.',
   },
   {
     id: 4,
-    title: "Heavy Lifting",
-    badge: "Precision Rigging",
-    description: "Safe hoisting and positioning of industrial presses, CNC machines, generators, and chillers."
+    title: 'Heavy Machinery & DG Lifting',
+    badge: 'Precision Rigging',
+    imageUrl: '/images/ace-12xw-dg-lift.jpg',
+    description:
+      'Controlled placement of industrial DG generators, CNC machines, transformers, and plant equipment.',
   },
   {
     id: 5,
-    title: "Industrial Material Handling",
-    badge: "Plant & Yard Logistics",
-    description: "Systematic yard loading, steel coil shifting, container stuffing, and factory relocation."
+    title: 'Pipeline & Material Handling',
+    badge: 'Dual-Crane Tandem',
+    imageUrl: '/images/pipeline-dual-f15.jpg',
+    description:
+      'Synchronized dual-crane lifting for heavy water pipelines, steel coils, and warehouse yard logistics.',
   },
   {
     id: 6,
-    title: "Towing Services",
-    badge: "24/7 Emergency Support",
-    description: "Rapid heavy-duty recovery, breakdown lifting, and roadside towing assistance."
-  }
+    title: '24/7 Highway Towing & Recovery',
+    badge: 'Emergency Support',
+    imageUrl: '/images/truck-recovery-upright.jpg',
+    description:
+      'Rapid dual-crane breakdown lifting, overturned truck rescue, and roadside heavy recovery.',
+  },
 ];
 
 export const GALLERY_PHOTOS = [
   {
     id: 1,
-    title: "Industrial Shed Erection",
-    category: "HYDRA",
-    location: "[SITE_LOCATION_1]",
-    imageUrl: "https://5.imimg.com/data5/SELLER/Default/2024/2/382289352/PN/LS/NO/210862327/ms-structure-erection-work-500x500.jpeg"
+    title: 'PEB Steel Shed Truss Erection',
+    category: 'FARANA',
+    location: 'Barshi Industrial Area',
+    tonnage: 'Escorts F15 4x4',
+    imageUrl: '/images/shed-erection-f15.jpg',
   },
   {
     id: 2,
-    title: "Heavy Equipment Unloading",
-    category: "HYDRA",
-    location: "[SITE_LOCATION_2]",
-    imageUrl: "https://tse2.mm.bing.net/th/id/OIP.db7yq2RB0yydKNUylAXzjAHaDH?r=0&pid=Api&h=220&P=0"
+    title: 'Dual-Crane Highway Truck Recovery',
+    category: 'HEAVY_LIFTING',
+    location: 'Solapur – Barshi Highway',
+    tonnage: 'Dual Escorts F15',
+    imageUrl: '/images/truck-recovery-upright.jpg',
   },
   {
     id: 3,
-    title: "Infrastructure Beam Hoisting",
-    category: "FARANA",
-    location: "[SITE_LOCATION_3]",
-    imageUrl: "https://tse4.mm.bing.net/th/id/OIP.wXFYI-Dq9EQdKq_s7c2ITAHaHZ?r=0&pid=Api&h=220&P=0"
+    title: 'Factory Roof Truss Assembly',
+    category: 'HYDRA',
+    location: 'Latur Road MIDC',
+    tonnage: 'ACE 14XW',
+    imageUrl: '/images/ace-14xw-truss.jpg',
   },
   {
     id: 4,
-    title: "Factory Machinery Shifting",
-    category: "HEAVY_LIFTING",
-    location: "[SITE_LOCATION_4]",
-    imageUrl: "https://5.imimg.com/data5/SELLER/Default/2023/8/332638918/JB/ET/MG/51873873/15-ton-farana-crane-rental-service-1000x1000.jpeg"
+    title: 'Industrial DG Generator Placement',
+    category: 'HEAVY_LIFTING',
+    location: 'Kurduwadi Plant Site',
+    tonnage: 'ACE 12XW',
+    imageUrl: '/images/ace-12xw-dg-lift.jpg',
   },
   {
     id: 5,
-    title: "Erection Work",
-    category: "FARANA",
-    location: "[SITE_LOCATION_5]",
-    imageUrl: "https://i.ytimg.com/vi/dRLoYM-1hZ0/maxresdefault.jpg?sqp=-oaymwEmCIAKENAF8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGFAgWyhlMA8=&amp;rs=AOn4CLCqShsKrRMNpDPR3k7t_7hhrTJQeA"
+    title: 'Heavy Water Pipeline Tandem Lift',
+    category: 'FARANA',
+    location: 'Marathwada Water Project',
+    tonnage: 'Dual Escorts F15',
+    imageUrl: '/images/pipeline-dual-f15.jpg',
   },
   {
     id: 6,
-    title: "Warehouse Container Handling",
-    category: "FARANA",
-    location: "[SITE_LOCATION_6]",
-    imageUrl: "https://i.ytimg.com/vi/ZUeDh0EuvK0/maxresdefault.jpg?sqp=-oaymwEmCIAKENAF8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGFIgWihlMA8=&rs=AOn4CLDq10VEr6xJtepWVr_FJF9eG5gW_Q"
-  }
+    title: 'Deep Trench Pipeline Lowering',
+    category: 'FARANA',
+    location: 'Osmanabad Corridor',
+    tonnage: 'Dual Escorts F15',
+    imageUrl: '/images/trench-pipe-lowering.jpg',
+  },
+  {
+    id: 7,
+    title: 'Escorts F15 4x4 Fleet Unit',
+    category: 'FARANA',
+    location: 'Barshi Dispatch Yard',
+    tonnage: '14T 4x4 Rig',
+    imageUrl: '/images/escorts-f15-fleet.jpg',
+  },
+  {
+    id: 8,
+    title: 'Aerial Man-Basket Maintenance Rig',
+    category: 'HYDRA',
+    location: 'Industrial Sugar Unit',
+    tonnage: 'Escorts F15',
+    imageUrl: '/images/escorts-f15-basket.jpg',
+  },
 ];
 
 export const TESTIMONIALS = [
   {
     id: 1,
-    clientName: "[CLIENT_NAME_1]",
-    company: "[INFRASTRUCTURE_COMPANY]",
-    quote: "Fast mobilization and skilled operators. Their Farana crane handled our structural lifting smoothly and safely."
+    clientName: 'Rajesh Deshmukh',
+    company: 'Sahyadri Infra & PEB Works',
+    quote:
+      'Fast mobilization and skilled operators. Their Escorts F15 Farana handled our roof truss erection smoothly and safely.',
   },
   {
     id: 2,
-    clientName: "[CLIENT_NAME_2]",
-    company: "[MANUFACTURING_UNIT]",
-    quote: "We book their Hydra cranes regularly for machinery shifting. Transparent rates and dependable on-site coordination."
+    clientName: 'Sandeep Kulkarni',
+    company: 'Deccan Precision Engineering',
+    quote:
+      'We book their ACE Hydra cranes regularly for DG set and machinery shifting. Transparent rates and dependable coordination.',
   },
   {
     id: 3,
-    clientName: "[CLIENT_NAME_3]",
-    company: "[LOGISTICS_WAREHOUSE]",
-    quote: "Responsive team even during urgent night shifts. Reliable equipment and strong safety awareness."
-  }
+    clientName: 'Vikram Patil',
+    company: 'Marathwada Agro Logistics',
+    quote:
+      'Responsive team even during urgent highway recovery and night shifts. Reliable equipment and strong safety awareness.',
+  },
 ];

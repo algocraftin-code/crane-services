@@ -11,22 +11,23 @@ export default function FloatingActions({ config }) {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-3 animate-float-pulse">
+    <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-3 animate-float-slow">
       <button
+        type="button"
         onClick={openWhatsApp}
         title="Chat on WhatsApp"
         aria-label="WhatsApp Enquiry"
-        className="w-13 h-13 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white shadow-2xl shadow-emerald-500/30 flex items-center justify-center transition transform hover:scale-110 cursor-pointer"
+        className="flex h-13 w-13 cursor-pointer items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-2xl shadow-emerald-500/35 ring-1 ring-white/20 transition duration-300 hover:scale-110 hover:bg-emerald-400"
       >
-        <MessageCircle className="w-6 h-6" />
+        <MessageCircle className="h-6 w-6" />
       </button>
       <a
         href={`tel:${config.phone}`}
-        title="Call Now"
+        title="Call Dispatch"
         aria-label="Call Now"
-        className="w-13 h-13 rounded-full bg-yellow-400 hover:bg-yellow-300 text-slate-950 shadow-2xl shadow-yellow-400/30 flex items-center justify-center transition transform hover:scale-110"
+        className="flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 shadow-2xl shadow-amber-500/35 ring-1 ring-white/20 transition duration-300 hover:scale-110"
       >
-        <PhoneCall className="w-6 h-6" />
+        <PhoneCall className="h-6 w-6" />
       </a>
     </div>
   );

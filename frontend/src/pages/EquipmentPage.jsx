@@ -1,77 +1,121 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { CheckCircle2, ArrowRight } from 'lucide-react';
+import { Reveal } from '../components/MotionPrimitives';
+import SmartImage from '../components/SmartImage';
+import TiltCard from '../components/TiltCard';
 
 export default function EquipmentPage({ cranes }) {
   const [filter, setFilter] = useState('ALL');
-  const visibleCranes = cranes.filter((c) => filter === 'ALL' || c.type === filter);
+  const visibleCranes = cranes.filter((c) => {
+    if (filter === 'ALL') return true;
+    if (filter === 'AVAILABLE') return c.status === 'AVAILABLE';
+    return c.type === filter;
+  });
 
   return (
-    <div className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-reveal">
-      <div className="flex flex-wrap justify-between items-end gap-4 mb-12">
+    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 animate-fade-up">
+      <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="text-yellow-400 font-extrabold uppercase tracking-widest text-xs">Our Fleet</span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold uppercase text-white mt-1">
-            Hydra & Farana Equipment
+          <span className="text-xs font-extrabold uppercase tracking-widest text-amber-400">
+            Our Fleet
+          </span>
+          <h1 className="font-display mt-1 text-4xl font-extrabold uppercase text-white sm:text-5xl">
+            Hydra &amp; Farana Equipment
           </h1>
+          <p className="mt-2 text-sm text-slate-400">
+            Well-maintained, load-tested mobile cranes supplied with certified operators.
+          </p>
         </div>
-        <div className="flex gap-2">
-          {['ALL', 'HYDRA', 'FARANA'].map((t) => (
+
+        <div className="flex flex-wrap gap-2 rounded-xl border border-white/10 bg-[#111726] p-1.5">
+          {[
+            { id: 'ALL', label: 'All Fleet' },
+            { id: 'HYDRA', label: 'Hydra' },
+            { id: 'FARANA', label: 'Farana' },
+            { id: 'AVAILABLE', label: 'Available' },
+          ].map((t) => (
             <button
-              key={t}
-              onClick={() => setFilter(t)}
-              className={`px-5 py-2.5 rounded-lg font-bold text-xs uppercase cursor-pointer ${
-                filter === t ? 'bg-yellow-400 text-slate-950' : 'bg-slate-900 text-slate-300 border border-slate-700'
+              key={t.id}
+              type="button"
+              onClick={() => setFilter(t.id)}
+              className={`cursor-pointer rounded-lg px-4 py-2 text-xs font-bold uppercase transition ${
+                filter === t.id
+                  ? 'bg-amber-400 text-slate-950 shadow'
+                  : 'text-slate-300 hover:text-white'
               }`}
             >
-              {t}
+              {t.label}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-8">
-        {visibleCranes.map((crane) => (
-          <div key={crane.id} className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden grid sm:grid-cols-5">
-            <img src={crane.imageUrl} alt={crane.modelName} className="sm:col-span-2 w-full h-56 sm:h-full object-cover" />
-            <div className="sm:col-span-3 p-6 flex flex-col justify-between">
-              <div>
-                <div className="flex justify-between items-center mb-2">
-                  <span className="text-xs font-extrabold text-yellow-400 uppercase">{crane.type} CRANE</span>
-                  <span
-                    className={`text-[11px] font-bold px-2.5 py-0.5 rounded ${
-                      crane.status === 'AVAILABLE'
-                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
-                        : 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
-                    }`}
-                  >
-                    {crane.status.replace('_', ' ')}
-                  </span>
+      <div className="grid gap-8 md:grid-cols-2">
+        {visibleCranes.map((crane, idx) => (
+          <Reveal key={crane.id} delay={idx * 80}>
+            <TiltCard maxTilt={5} className="h-full rounded-2xl">
+              <div className="group grid h-full overflow-hidden rounded-2xl border border-white/10 bg-[#111726] transition-all duration-300 hover:border-amber-400/60 hover:shadow-2xl sm:grid-cols-5">
+                <div className="relative overflow-hidden bg-slate-900 sm:col-span-2">
+                  <SmartImage
+                    src={crane.imageUrl}
+                    alt={crane.modelName}
+                    className="h-56 w-full object-cover transition duration-700 group-hover:scale-105 sm:h-full"
+                  />
                 </div>
-                <h2 className="text-2xl font-extrabold text-white mb-2">{crane.modelName}</h2>
-                <p className="text-xs text-slate-400 mb-4">{crane.description}</p>
-                <div className="bg-slate-950 p-3 rounded-lg space-y-1.5 text-xs mb-5">
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Lifting Capacity:</span>
-                    <span className="font-bold text-yellow-400">{crane.capacity}</span>
+
+                <div className="flex flex-col justify-between p-6 sm:col-span-3">
+                  <div>
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold uppercase text-amber-400">
+                        {crane.type} CRANE
+                      </span>
+                      <span
+                        className={`rounded-full px-3 py-0.5 text-[11px] font-bold uppercase ${
+                          crane.status === 'AVAILABLE'
+                            ? 'border border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
+                            : 'border border-amber-500/40 bg-amber-500/20 text-amber-300'
+                        }`}
+                      >
+                        {crane.status.replace('_', ' ')}
+                      </span>
+                    </div>
+
+                    <h2 className="font-display text-2xl font-extrabold text-white">
+                      {crane.modelName}
+                    </h2>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-400">
+                      {crane.description}
+                    </p>
+
+                    <div className="mt-4 space-y-2 rounded-xl border border-white/10 bg-slate-950/80 p-3.5 text-xs">
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Lifting Capacity:</span>
+                        <span className="font-bold text-amber-400">{crane.capacity}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Max Boom Reach:</span>
+                        <span className="font-bold text-white">{crane.boomLength}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Operator Included:</span>
+                        <span className="inline-flex items-center gap-1 font-bold text-emerald-400">
+                          <CheckCircle2 className="h-3.5 w-3.5" /> Yes
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Max Boom Reach:</span>
-                    <span className="font-bold text-white">{crane.boomLength}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Operator Included:</span>
-                    <span className="font-bold text-emerald-400">Yes</span>
-                  </div>
+
+                  <Link
+                    to={`/quote?crane=${encodeURIComponent(`${crane.modelName} (${crane.capacity})`)}`}
+                    className="btn-shimmer mt-5 flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 py-3 text-xs font-extrabold uppercase text-slate-950 transition hover:brightness-105"
+                  >
+                    Request Quote For This Crane <ArrowRight className="h-4 w-4" />
+                  </Link>
                 </div>
               </div>
-              <Link
-                to="/quote"
-                className="block text-center w-full bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold uppercase text-xs py-3 rounded-lg"
-              >
-                Request Quote For This Crane
-              </Link>
-            </div>
-          </div>
+            </TiltCard>
+          </Reveal>
         ))}
       </div>
     </div>
