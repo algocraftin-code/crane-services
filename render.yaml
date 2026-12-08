@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: crane-services-api
+    runtime: docker
+    plan: free
+    dockerfilePath: backend/Dockerfile
+    dockerContext: backend
+    healthCheckPath: /api/v1/health
+    buildFilter:
+      paths:
+        - backend/**
+        - render.yaml
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: H2_CONSOLE_ENABLED
+        value: "false"
+      - key: SHOW_SQL
+        value: "false"
