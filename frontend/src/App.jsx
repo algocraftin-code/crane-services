@@ -8,7 +8,7 @@ import {
   saveStoredJson,
 } from './config/imageConfig';
 import { INITIAL_CRANES, INITIAL_SERVICES, GALLERY_PHOTOS } from './data/initialData';
-import { fetchCranes, fetchQuotes } from './services/api';
+import { fetchCranes } from './services/api';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import FloatingActions from './components/FloatingActions';
@@ -20,22 +20,6 @@ import GalleryPage from './pages/GalleryPage';
 import ContactPage from './pages/ContactPage';
 import QuotePage from './pages/QuotePage';
 import AdminPage from './pages/AdminPage';
-
-const SAMPLE_QUOTES = [
-  {
-    id: 101,
-    customerName: 'Mahesh Agro Industries',
-    mobileNumber: '+91-9822011223',
-    email: 'ops@maheshagro.in',
-    serviceRequired: 'Farana Crane Services',
-    craneType: 'Escorts F15 4x4 Farana (14 Tons)',
-    projectLocation: 'Barshi MIDC Sector B',
-    requiredDate: '2026-12-15',
-    rentalDuration: '2 - 5 Days',
-    projectDescription: 'Heavy industrial boiler and steel beam shifting.',
-    status: 'NEW',
-  },
-];
 
 export default function App() {
   const [config, setConfig] = useState(() =>
@@ -53,7 +37,7 @@ export default function App() {
   const [services, setServices] = useState(() =>
     loadStoredJson(STORAGE_KEYS.SERVICES, INITIAL_SERVICES)
   );
-  const [quotes, setQuotes] = useState(SAMPLE_QUOTES);
+  const [quotes, setQuotes] = useState([]);
   const [backendLive, setBackendLive] = useState(false);
 
   useEffect(() => {
@@ -78,22 +62,17 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    Promise.allSettled([fetchCranes(), fetchQuotes()]).then(([craneRes, quoteRes]) => {
-      if (!active) return;
-      if (
-        craneRes.status === 'fulfilled' &&
-        Array.isArray(craneRes.value) &&
-        craneRes.value.length > 0
-      ) {
-        const stored = loadStoredJson(STORAGE_KEYS.CRANES, null);
-        if (!stored) setCranes(craneRes.value);
+    fetchCranes()
+      .then((list) => {
+        if (!active) return;
+        if (Array.isArray(list) && list.length > 0) {
+          setCranes(list);
+        }
         setBackendLive(true);
-      }
-      if (quoteRes.status === 'fulfilled' && Array.isArray(quoteRes.value)) {
-        if (quoteRes.value.length > 0) setQuotes(quoteRes.value);
-        setBackendLive(true);
-      }
-    });
+      })
+      .catch(() => {
+        if (active) setBackendLive(false);
+      });
     return () => {
       active = false;
     };

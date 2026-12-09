@@ -1,17 +1,37 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CheckCircle2, MessageCircle, ArrowRight } from 'lucide-react';
+import { CheckCircle2, MessageCircle, ArrowRight, AlertCircle } from 'lucide-react';
 import { submitQuoteRequest } from '../services/api';
+
+const BASE_CRANE_OPTIONS = ['Hydra Crane', 'Farana Crane'];
+
+function resolveCraneOption(craneParam, cranes) {
+  if (!craneParam) return 'Hydra Crane';
+  const normalized = craneParam.trim();
+  const exact = cranes.find(
+    (c) => `${c.modelName} (${c.capacity})`.toLowerCase() === normalized.toLowerCase()
+  );
+  if (exact) return `${exact.modelName} (${exact.capacity})`;
+  const byModel = cranes.find((c) =>
+    normalized.toLowerCase().includes(c.modelName.toLowerCase())
+  );
+  if (byModel) return `${byModel.modelName} (${byModel.capacity})`;
+  return normalized;
+}
 
 export default function QuotePage({ config, services, cranes, onAddLocalQuote }) {
   const [searchParams] = useSearchParams();
+  const initialCrane = useMemo(
+    () => resolveCraneOption(searchParams.get('crane'), cranes),
+    [searchParams, cranes]
+  );
 
   const [form, setForm] = useState({
     customerName: '',
     mobileNumber: '',
     email: '',
     serviceRequired: searchParams.get('service') || 'Hydra Crane Services',
-    craneType: searchParams.get('crane') || 'Hydra Crane',
+    craneType: initialCrane,
     projectLocation: searchParams.get('location') || '',
     requiredDate: '',
     rentalDuration: searchParams.get('duration') || '1 Shift (8 Hours)',
@@ -19,7 +39,7 @@ export default function QuotePage({ config, services, cranes, onAddLocalQuote })
   });
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [syncedBackend, setSyncedBackend] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   useEffect(() => {
     const craneParam = searchParams.get('crane');
@@ -27,26 +47,36 @@ export default function QuotePage({ config, services, cranes, onAddLocalQuote })
     const durationParam = searchParams.get('duration');
     setForm((prev) => ({
       ...prev,
-      ...(craneParam ? { craneType: craneParam } : {}),
+      ...(craneParam ? { craneType: resolveCraneOption(craneParam, cranes) } : {}),
       ...(serviceParam ? { serviceRequired: serviceParam } : {}),
       ...(durationParam ? { rentalDuration: durationParam } : {}),
     }));
-  }, [searchParams]);
+  }, [searchParams, cranes]);
+
+  const craneOptions = useMemo(() => {
+    const fleetLabels = cranes.map((c) => `${c.modelName} (${c.capacity})`);
+    const all = [...BASE_CRANE_OPTIONS, ...fleetLabels];
+    if (form.craneType && !all.includes(form.craneType)) {
+      all.push(form.craneType);
+    }
+    return all;
+  }, [cranes, form.craneType]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
-    let savedRecord = { ...form, id: Date.now(), status: 'NEW' };
+    setSubmitError('');
     try {
       const created = await submitQuoteRequest(form);
-      if (created && created.id) savedRecord = created;
-      setSyncedBackend(true);
-    } catch {
-      setSyncedBackend(false);
-    } finally {
-      onAddLocalQuote(savedRecord);
-      setSubmitting(false);
+      onAddLocalQuote(created);
       setSubmitted(true);
+    } catch (err) {
+      setSubmitError(
+        err?.message ||
+          'Unable to reach the dispatch server right now. Please retry or send your details on WhatsApp.'
+      );
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -78,10 +108,8 @@ export default function QuotePage({ config, services, cranes, onAddLocalQuote })
               Quote Request Submitted!
             </h3>
             <p className="text-sm text-slate-300">
-              Thank you, <strong>{form.customerName}</strong>.{' '}
-              {syncedBackend
-                ? 'Your quotation details have been saved to our server.'
-                : 'Your quotation details have been recorded.'}
+              Thank you, <strong>{form.customerName}</strong>. Your quotation details have been
+              saved to our dispatch system.
             </p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               <button
@@ -102,6 +130,22 @@ export default function QuotePage({ config, services, cranes, onAddLocalQuote })
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
+            {submitError && (
+              <div className="flex flex-col gap-3 rounded-2xl border border-rose-500/40 bg-rose-950/35 p-4 text-xs text-rose-200 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                  <span>{submitError}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={openWhatsApp}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 font-bold text-white hover:bg-emerald-500"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" /> Send on WhatsApp
+                </button>
+              </div>
+            )}
+
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
                 <label className="mb-1.5 block text-xs font-bold uppercase text-slate-300">
@@ -172,11 +216,9 @@ export default function QuotePage({ config, services, cranes, onAddLocalQuote })
                   onChange={(e) => setForm({ ...form, craneType: e.target.value })}
                   className="w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-amber-400"
                 >
-                  <option value="Hydra Crane">Hydra Crane</option>
-                  <option value="Farana Crane">Farana Crane</option>
-                  {cranes.map((c) => (
-                    <option key={c.id} value={`${c.modelName} (${c.capacity})`}>
-                      {c.modelName} ({c.capacity})
+                  {craneOptions.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
                     </option>
                   ))}
                 </select>

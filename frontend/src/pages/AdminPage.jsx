@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Upload, RotateCcw, Plus, Trash2, Image as ImageIcon } from 'lucide-react';
 import {
   DEFAULT_MEDIA_CONFIG,
@@ -8,8 +8,14 @@ import {
 import { DEFAULT_BUSINESS_CONFIG } from '../config/businessConfig';
 import { INITIAL_CRANES, INITIAL_SERVICES, GALLERY_PHOTOS } from '../data/initialData';
 import {
+  adminLogin,
   createCrane,
   deleteCraneById,
+  fetchCranes,
+  fetchQuotes,
+  getAdminToken,
+  setAdminToken,
+  updateCraneImage,
   updateCraneStatus,
   updateQuoteStatus,
 } from '../services/api';
@@ -30,11 +36,12 @@ export default function AdminPage({
   setGallery,
   backendLive = false,
 }) {
-  const [isAuth, setIsAuth] = useState(false);
+  const [isAuth, setIsAuth] = useState(() => Boolean(getAdminToken()));
   const [user, setUser] = useState('');
   const [pass, setPass] = useState('');
+  const [loggingIn, setLoggingIn] = useState(false);
   const [error, setError] = useState('');
-  const [tab, setTab] = useState('MEDIA');
+  const [tab, setTab] = useState('QUOTES');
   const [notice, setNotice] = useState(null);
 
   const [newCrane, setNewCrane] = useState({
@@ -62,14 +69,41 @@ export default function AdminPage({
     imageUrl: '',
   });
 
-  const handleLogin = (e) => {
-    e.preventDefault();
-    if (user === 'admin' && pass === 'admin123') {
-      setIsAuth(true);
-      setError('');
-    } else {
-      setError('Invalid credentials. Use demo credentials: admin / admin123');
+  const syncAdminData = useCallback(async () => {
+    try {
+      const [liveQuotes, liveCranes] = await Promise.all([fetchQuotes(), fetchCranes()]);
+      if (Array.isArray(liveQuotes)) setQuotes(liveQuotes);
+      if (Array.isArray(liveCranes) && liveCranes.length > 0) setCranes(liveCranes);
+    } catch (err) {
+      if (err?.message?.toLowerCase().includes('authentication')) {
+        setAdminToken(null);
+        setIsAuth(false);
+      }
     }
+  }, [setCranes, setQuotes]);
+
+  useEffect(() => {
+    if (isAuth) syncAdminData();
+  }, [isAuth, syncAdminData]);
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoggingIn(true);
+    setError('');
+    try {
+      await adminLogin(user, pass);
+      setIsAuth(true);
+    } catch (err) {
+      setError(err?.message || 'Invalid credentials');
+    } finally {
+      setLoggingIn(false);
+    }
+  };
+
+  const handleLogout = () => {
+    setAdminToken(null);
+    setIsAuth(false);
+    setQuotes([]);
   };
 
   const handleUpload = async (file, onSuccess) => {
@@ -96,10 +130,9 @@ export default function AdminPage({
       const saved = await createCrane(payload);
       setCranes((prev) => [saved, ...prev]);
       setNotice(`Added "${saved.modelName}" to fleet.`);
-    } catch {
-      const localRecord = { ...payload, id: Date.now() };
-      setCranes((prev) => [localRecord, ...prev]);
-      setNotice(`Added "${localRecord.modelName}" locally.`);
+    } catch (err) {
+      setNotice(err?.message || 'Unable to save crane to backend.');
+      return;
     }
 
     setNewCrane({
@@ -137,39 +170,45 @@ export default function AdminPage({
   const handleToggleCraneStatus = async (crane) => {
     const nextStatus = crane.status === 'AVAILABLE' ? 'ON_DUTY' : 'AVAILABLE';
     try {
-      await updateCraneStatus(crane.id, nextStatus);
-    } catch {
-      // Fallback locally
+      const updated = await updateCraneStatus(crane.id, nextStatus);
+      setCranes((prev) =>
+        prev.map((item) => (item.id === crane.id ? updated : item))
+      );
+    } catch (err) {
+      setNotice(err?.message || 'Unable to update crane status.');
     }
-    setCranes((prev) =>
-      prev.map((item) => (item.id === crane.id ? { ...item, status: nextStatus } : item))
-    );
   };
 
-  const handleUpdateCraneImage = (id, url) => {
-    setCranes((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, imageUrl: url } : item))
-    );
+  const handleUpdateCraneImage = async (id, url) => {
+    try {
+      const updated = await updateCraneImage(id, url);
+      setCranes((prev) =>
+        prev.map((item) => (item.id === id ? updated : item))
+      );
+      setNotice('Crane photo saved to database.');
+    } catch (err) {
+      setNotice(err?.message || 'Unable to save crane photo.');
+    }
   };
 
   const handleDeleteCrane = async (id) => {
     try {
       await deleteCraneById(id);
-    } catch {
-      // Fallback locally
+      setCranes((prev) => prev.filter((item) => item.id !== id));
+    } catch (err) {
+      setNotice(err?.message || 'Unable to delete crane.');
     }
-    setCranes((prev) => prev.filter((item) => item.id !== id));
   };
 
   const handleQuoteStatusChange = async (id, status) => {
     try {
-      await updateQuoteStatus(id, status);
-    } catch {
-      // Fallback locally
+      const updated = await updateQuoteStatus(id, status);
+      setQuotes((prev) =>
+        prev.map((item) => (item.id === id ? updated : item))
+      );
+    } catch (err) {
+      setNotice(err?.message || 'Unable to update quote status.');
     }
-    setQuotes((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status } : item))
-    );
   };
 
   const handleAddGalleryItem = (e) => {
@@ -203,7 +242,9 @@ export default function AdminPage({
           <h1 className="font-display text-3xl font-extrabold uppercase text-white">
             Admin Login
           </h1>
-          <p className="mt-1 mb-6 text-xs text-slate-400">Demo Login: admin / admin123</p>
+          <p className="mt-1 mb-6 text-xs text-slate-400">
+            Sign in with your administrator credentials
+          </p>
 
           {error && (
             <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/15 p-3 text-xs text-rose-300">
@@ -214,6 +255,7 @@ export default function AdminPage({
           <form onSubmit={handleLogin} className="space-y-4">
             <input
               type="text"
+              required
               placeholder="Username"
               value={user}
               onChange={(e) => setUser(e.target.value)}
@@ -221,6 +263,7 @@ export default function AdminPage({
             />
             <input
               type="password"
+              required
               placeholder="Password"
               value={pass}
               onChange={(e) => setPass(e.target.value)}
@@ -228,9 +271,10 @@ export default function AdminPage({
             />
             <button
               type="submit"
-              className="btn-shimmer w-full cursor-pointer rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 py-3.5 text-sm font-extrabold uppercase text-slate-950"
+              disabled={loggingIn}
+              className="btn-shimmer w-full cursor-pointer rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 py-3.5 text-sm font-extrabold uppercase text-slate-950 disabled:opacity-60"
             >
-              Sign In
+              {loggingIn ? 'Signing In...' : 'Sign In'}
             </button>
           </form>
         </div>
@@ -270,7 +314,7 @@ export default function AdminPage({
           </button>
           <button
             type="button"
-            onClick={() => setIsAuth(false)}
+            onClick={handleLogout}
             className="cursor-pointer rounded-xl bg-slate-800 px-4 py-2 text-xs font-bold uppercase text-white transition hover:bg-rose-600"
           >
             Logout

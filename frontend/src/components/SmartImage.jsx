@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { DEFAULT_MEDIA_CONFIG } from '../config/imageConfig';
 
 export default function SmartImage({
@@ -9,6 +9,11 @@ export default function SmartImage({
 }) {
   const [loaded, setLoaded] = useState(false);
   const [errored, setErrored] = useState(false);
+
+  useEffect(() => {
+    setLoaded(false);
+    setErrored(false);
+  }, [src]);
 
   const effectiveSrc = !errored && src ? src : fallback;
 

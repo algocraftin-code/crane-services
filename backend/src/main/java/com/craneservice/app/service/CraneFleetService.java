@@ -2,10 +2,13 @@ package com.craneservice.app.service;
 
 import com.craneservice.app.common.error.BadRequestException;
 import com.craneservice.app.common.error.NotFoundException;
+import com.craneservice.app.dto.CreateCraneRequest;
+import com.craneservice.app.dto.CreateQuoteRequest;
 import com.craneservice.app.entity.Crane;
 import com.craneservice.app.entity.QuoteRequest;
 import com.craneservice.app.repository.CraneRepository;
 import com.craneservice.app.repository.QuoteRequestRepository;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
@@ -29,11 +32,22 @@ public class CraneFleetService {
     }
 
     @Transactional
-    public Crane registerCrane(Crane crane) {
-        if (crane.getStatus() == null || crane.getStatus().isBlank()) {
-            crane.setStatus("AVAILABLE");
+    public Crane registerCrane(CreateCraneRequest req) {
+        String normalizedStatus = (req.status() == null || req.status().isBlank())
+                ? "AVAILABLE"
+                : req.status().trim().toUpperCase();
+        if (!ALLOWED_CRANE_STATUSES.contains(normalizedStatus)) {
+            throw new BadRequestException("Unsupported crane status: " + req.status());
         }
-        crane.setType(crane.getType().trim().toUpperCase());
+
+        Crane crane = new Crane();
+        crane.setModelName(req.modelName().trim());
+        crane.setType(req.type().trim().toUpperCase());
+        crane.setCapacity(req.capacity().trim());
+        crane.setBoomLength(req.boomLength() != null ? req.boomLength().trim() : null);
+        crane.setStatus(normalizedStatus);
+        crane.setDescription(req.description() != null ? req.description().trim() : null);
+        crane.setImageUrl(req.imageUrl() != null ? req.imageUrl().trim() : null);
         return craneRepo.save(crane);
     }
 
@@ -50,6 +64,17 @@ public class CraneFleetService {
     }
 
     @Transactional
+    public Crane updateCraneImage(Long id, String imageUrl) {
+        if (imageUrl == null || imageUrl.isBlank()) {
+            throw new BadRequestException("Image URL is required");
+        }
+        Crane crane = craneRepo.findById(id)
+                .orElseThrow(() -> new NotFoundException("Crane not found with id: " + id));
+        crane.setImageUrl(imageUrl.trim());
+        return craneRepo.save(crane);
+    }
+
+    @Transactional
     public void deleteCrane(Long id) {
         if (!craneRepo.existsById(id)) {
             throw new NotFoundException("Crane not found with id: " + id);
@@ -62,10 +87,19 @@ public class CraneFleetService {
     }
 
     @Transactional
-    public QuoteRequest submitQuote(QuoteRequest quote) {
-        if (quote.getStatus() == null || quote.getStatus().isBlank()) {
-            quote.setStatus("NEW");
-        }
+    public QuoteRequest submitQuote(CreateQuoteRequest req) {
+        QuoteRequest quote = new QuoteRequest();
+        quote.setCustomerName(req.customerName().trim());
+        quote.setMobileNumber(req.mobileNumber().trim());
+        quote.setEmail(req.email() != null ? req.email().trim() : null);
+        quote.setServiceRequired(req.serviceRequired());
+        quote.setCraneType(req.craneType());
+        quote.setProjectLocation(req.projectLocation().trim());
+        quote.setRequiredDate(req.requiredDate());
+        quote.setRentalDuration(req.rentalDuration());
+        quote.setProjectDescription(req.projectDescription());
+        quote.setStatus("NEW");
+        quote.setCreatedAt(LocalDateTime.now());
         return quoteRepo.save(quote);
     }
 
