@@ -14,11 +14,14 @@ import {
   CheckCircle,
   ChevronLeft,
   ChevronRight,
+  Eye,
 } from 'lucide-react';
 import { TESTIMONIALS } from '../data/initialData';
 import { Reveal, AnimatedCounter } from '../components/MotionPrimitives';
 import CraneShowcaseCard from '../components/CraneShowcaseCard';
 import CraneEstimator from '../components/CraneEstimator';
+import CraneDetailModal from '../components/CraneDetailModal';
+import SafetyTicker from '../components/SafetyTicker';
 import TiltCard from '../components/TiltCard';
 import SmartImage from '../components/SmartImage';
 import WorkPhotoMarquee from '../components/WorkPhotoMarquee';
@@ -51,6 +54,7 @@ const PROCESS_STEPS = [
 export default function HomePage({ config, cranes, services, media, gallery }) {
   const [fleetFilter, setFleetFilter] = useState('ALL');
   const [heroSlideIdx, setHeroSlideIdx] = useState(0);
+  const [activeCraneModal, setActiveCraneModal] = useState(null);
 
   const slides = media?.heroSlides?.length ? media.heroSlides : [];
 
@@ -77,32 +81,35 @@ export default function HomePage({ config, cranes, services, media, gallery }) {
     return c.type === fleetFilter;
   });
 
+  const currentSlide = slides[heroSlideIdx];
+
   return (
     <div className="overflow-x-clip">
-      {/* 1. CINEMATIC HERO WITH CROSSFADING REAL CRANE PHOTOS */}
-      <section className="relative flex min-h-[88vh] items-center overflow-hidden bg-[#0B0F17]">
+      {/* 1. CINEMATIC STUDIO HERO WITH TIMED SLIDE PROGRESS */}
+      <section className="relative flex min-h-[90vh] items-center overflow-hidden bg-[#070A10]">
         {slides.map((slide, idx) => (
           <img
             key={slide.id || idx}
             src={slide.url}
             alt={slide.label || 'Hydra and Farana Cranes'}
             className={`animate-ken-burns absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
-              idx === heroSlideIdx ? 'opacity-40' : 'opacity-0'
+              idx === heroSlideIdx ? 'opacity-42' : 'opacity-0'
             }`}
           />
         ))}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0B0F17] via-[#0B0F17]/85 to-[#0B0F17]/45" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#070A10] via-[#070A10]/85 to-[#070A10]/40" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#070A10] via-transparent to-transparent" />
         <div className="hero-spotlight pointer-events-none absolute inset-0" />
 
         <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
           {/* Left Headline & CTAs */}
           <div className="lg:col-span-7">
-            <div className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-400/10 px-4 py-1.5 text-xs font-extrabold uppercase tracking-widest text-amber-300 backdrop-blur-md">
+            <div className="animate-fade-up inline-flex items-center gap-2.5 rounded-full border border-amber-400/35 bg-amber-400/10 px-4 py-1.5 text-xs font-extrabold uppercase tracking-widest text-amber-300 backdrop-blur-md">
               <span className="h-2 w-2 animate-ping rounded-full bg-amber-400" />
-              Industrial Lifting · Crane Rental · 24/7 Recovery
+              <span>Industrial Lifting · Crane Rental · 24/7 Recovery</span>
             </div>
 
-            <h1 className="animate-fade-up font-display mt-6 text-5xl font-extrabold uppercase leading-[0.98] text-white sm:text-6xl lg:text-7xl">
+            <h1 className="animate-fade-up font-display mt-6 text-5xl font-extrabold uppercase leading-[0.95] text-white sm:text-6xl lg:text-[78px]">
               Heavy-Duty{' '}
               <span className="bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-500 bg-clip-text text-transparent">
                 Hydra &amp; Farana
@@ -111,7 +118,7 @@ export default function HomePage({ config, cranes, services, media, gallery }) {
             </h1>
 
             <p className="animate-fade-up mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              {config.companyName} delivers Escorts F15 4x4 &amp; ACE Hydra cranes with certified operators for PEB erection, machinery shifting, pipeline lowering, and 24/7 highway recovery.
+              {config.companyName} deploys load-tested Escorts F15 4x4 &amp; ACE Hydra cranes with certified operators for PEB erection, DG &amp; machinery shifting, pipeline lowering, and 24/7 highway recovery.
             </p>
 
             <div className="animate-fade-up mt-8 flex flex-wrap gap-3.5">
@@ -119,7 +126,7 @@ export default function HomePage({ config, cranes, services, media, gallery }) {
                 href={`tel:${config.phone}`}
                 className="btn-shimmer inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 px-7 py-4 text-sm font-extrabold uppercase tracking-wider text-slate-950 shadow-xl shadow-amber-500/25 transition hover:-translate-y-0.5"
               >
-                <PhoneCall className="h-5 w-5" /> Call Now
+                <PhoneCall className="h-5 w-5" /> Call Dispatch
               </a>
               <button
                 type="button"
@@ -136,7 +143,8 @@ export default function HomePage({ config, cranes, services, media, gallery }) {
               </Link>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+            {/* Trust Points + Timed Slide Control */}
+            <div className="mt-9 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-slate-300">
                 <span className="flex items-center gap-1.5">
                   <CheckCircle className="h-4 w-4 text-emerald-400" /> Load-Tested Machinery
@@ -144,38 +152,39 @@ export default function HomePage({ config, cranes, services, media, gallery }) {
                 <span className="flex items-center gap-1.5">
                   <CheckCircle className="h-4 w-4 text-emerald-400" /> Certified Operators
                 </span>
+                <span className="flex items-center gap-1.5">
+                  <CheckCircle className="h-4 w-4 text-emerald-400" /> {availableCount} Units Ready
+                </span>
               </div>
 
               {slides.length > 1 && (
-                <div className="flex items-center gap-2 rounded-full border border-white/10 bg-slate-950/70 px-3 py-1.5 backdrop-blur">
+                <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-950/75 px-3.5 py-2 backdrop-blur-md">
                   <button
                     type="button"
                     aria-label="Previous hero photo"
                     onClick={() =>
                       setHeroSlideIdx((prev) => (prev - 1 + slides.length) % slides.length)
                     }
-                    className="cursor-pointer text-slate-400 hover:text-amber-400"
+                    className="cursor-pointer text-slate-400 transition hover:text-amber-400"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
-                  <div className="flex gap-1.5">
-                    {slides.map((s, idx) => (
-                      <button
-                        key={s.id || idx}
-                        type="button"
-                        aria-label={`Slide ${idx + 1}`}
-                        onClick={() => setHeroSlideIdx(idx)}
-                        className={`h-2 cursor-pointer rounded-full transition-all ${
-                          idx === heroSlideIdx ? 'w-6 bg-amber-400' : 'w-2 bg-slate-600'
-                        }`}
+                  <div className="min-w-[120px]">
+                    <div className="truncate text-[10px] font-bold uppercase tracking-wider text-slate-300">
+                      {currentSlide?.label || `Slide ${heroSlideIdx + 1}`}
+                    </div>
+                    <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-slate-800">
+                      <div
+                        key={heroSlideIdx}
+                        className="animate-slide-progress h-full w-full bg-gradient-to-r from-amber-400 to-orange-500"
                       />
-                    ))}
+                    </div>
                   </div>
                   <button
                     type="button"
                     aria-label="Next hero photo"
                     onClick={() => setHeroSlideIdx((prev) => (prev + 1) % slides.length)}
-                    className="cursor-pointer text-slate-400 hover:text-amber-400"
+                    className="cursor-pointer text-slate-400 transition hover:text-amber-400"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -191,67 +200,106 @@ export default function HomePage({ config, cranes, services, media, gallery }) {
         </div>
       </section>
 
-      <div className="h-2.5 hazard-stripe" />
+      {/* 2. CAPABILITY & SAFETY TICKER */}
+      <SafetyTicker />
 
-      {/* 2. ANIMATED METRICS STRIP */}
-      <section className="border-b border-white/10 bg-[#0F1522] py-10">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 sm:grid-cols-3 sm:px-6 lg:px-8">
-          <Reveal delay={0}>
-            <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-slate-950/70 p-6 transition hover:border-amber-400/40">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-400">
-                <Award className="h-7 w-7" />
-              </div>
-              <div>
-                <div className="font-display text-3xl font-extrabold text-white">
-                  <AnimatedCounter target={config.experienceYears} suffix="+ Years" />
+      {/* 3. ASYMMETRIC BENTO HIGHLIGHTS GRID */}
+      <section className="section-ambient mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="grid gap-5 lg:grid-cols-12">
+          {/* Large Featured Photo Bento Card */}
+          <Reveal className="lg:col-span-6">
+            <TiltCard maxTilt={4} className="h-full rounded-3xl">
+              <div className="relative flex h-full min-h-[260px] flex-col justify-end overflow-hidden rounded-3xl border border-white/10 bg-slate-950 p-7 shadow-2xl">
+                <SmartImage
+                  src={media?.aboutImage || '/images/pipeline-dual-f15.jpg'}
+                  alt="Dual Crane Heavy Lifting"
+                  className="absolute inset-0 h-full w-full object-cover opacity-50 transition duration-700 hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#070A10] via-[#070A10]/60 to-transparent" />
+                <div className="relative z-10">
+                  <span className="rounded-full bg-amber-400 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-950">
+                    Tandem &amp; Solo Operations
+                  </span>
+                  <h2 className="font-display mt-3 text-3xl font-extrabold uppercase text-white sm:text-4xl">
+                    Built for Heavy Industrial Sites &amp; Emergency Rescues
+                  </h2>
+                  <p className="mt-2 max-w-lg text-xs leading-relaxed text-slate-300 sm:text-sm">
+                    Serving {config.serviceArea} with shift, daily, and monthly mobile crane contracts.
+                  </p>
                 </div>
-                <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Industrial Lifting Experience
-                </div>
               </div>
-            </div>
+            </TiltCard>
           </Reveal>
 
-          <Reveal delay={100}>
-            <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-slate-950/70 p-6 transition hover:border-amber-400/40">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400">
-                <Clock className="h-7 w-7" />
-              </div>
-              <div>
-                <div className="font-display text-3xl font-extrabold text-white">24/7 Dispatch</div>
-                <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Rapid On-Site Mobilization
+          {/* 3 Compact Animated Metric Bento Cards */}
+          <div className="grid gap-5 sm:grid-cols-2 lg:col-span-6">
+            <Reveal delay={80}>
+              <div className="glass-panel flex h-full flex-col justify-between rounded-3xl p-6 transition hover:border-amber-400/40">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-400">
+                  <Award className="h-6 w-6" />
+                </div>
+                <div className="mt-6">
+                  <div className="font-display text-4xl font-extrabold text-white">
+                    <AnimatedCounter target={config.experienceYears} suffix="+ Years" />
+                  </div>
+                  <div className="mt-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Industrial Lifting Track Record
+                  </div>
                 </div>
               </div>
-            </div>
-          </Reveal>
+            </Reveal>
 
-          <Reveal delay={200}>
-            <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-slate-950/70 p-6 transition hover:border-amber-400/40">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-400">
-                <Wrench className="h-7 w-7" />
-              </div>
-              <div>
-                <div className="font-display text-3xl font-extrabold text-white">
-                  <AnimatedCounter target={config.projectsCompleted} suffix="+ Lifts" />
+            <Reveal delay={140}>
+              <div className="glass-panel flex h-full flex-col justify-between rounded-3xl p-6 transition hover:border-emerald-400/40">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400">
+                  <Clock className="h-6 w-6" />
                 </div>
-                <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Completed Safely On Time
+                <div className="mt-6">
+                  <div className="font-display text-4xl font-extrabold text-white">
+                    24/7 Live
+                  </div>
+                  <div className="mt-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Rapid On-Site Mobilization
+                  </div>
                 </div>
               </div>
-            </div>
-          </Reveal>
+            </Reveal>
+
+            <Reveal delay={200} className="sm:col-span-2">
+              <div className="glass-panel flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6 transition hover:border-amber-400/40">
+                <div className="flex items-center gap-4">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-400">
+                    <Wrench className="h-7 w-7" />
+                  </div>
+                  <div>
+                    <div className="font-display text-4xl font-extrabold text-white">
+                      <AnimatedCounter target={config.projectsCompleted} suffix="+ Lifts" />
+                    </div>
+                    <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      Completed Safely Across Steel Sheds, Plants &amp; Highways
+                    </div>
+                  </div>
+                </div>
+                <Link
+                  to="/about"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-bold uppercase text-amber-300 transition hover:bg-amber-400 hover:text-slate-950"
+                >
+                  About Us <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </Reveal>
+          </div>
         </div>
       </section>
 
-      {/* 3. INTERACTIVE CRANE SELECTOR */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      {/* 4. INTERACTIVE CRANE SELECTOR */}
+      <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
         <Reveal>
-          <CraneEstimator config={config} />
+          <CraneEstimator config={config} cranes={cranes} />
         </Reveal>
       </section>
 
-      {/* 4. SERVICES WITH ANIMATED PHOTO HEADERS */}
+      {/* 5. SERVICES WITH ANIMATED PHOTO HEADERS */}
       <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
         <Reveal>
           <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -278,7 +326,7 @@ export default function HomePage({ config, cranes, services, media, gallery }) {
             return (
               <Reveal key={srv.id} delay={idx * 70}>
                 <TiltCard maxTilt={5} className="h-full rounded-2xl">
-                  <div className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#111726] transition-all duration-300 hover:border-amber-400/60 hover:shadow-2xl hover:shadow-amber-500/10">
+                  <div className="glass-panel group flex h-full flex-col justify-between overflow-hidden rounded-2xl transition-all duration-300 hover:border-amber-400/60">
                     <div>
                       <div className="relative h-44 overflow-hidden bg-slate-900">
                         <SmartImage
@@ -286,7 +334,7 @@ export default function HomePage({ config, cranes, services, media, gallery }) {
                           alt={srv.title}
                           className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#111726] via-[#111726]/30 to-transparent" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0D1320] via-[#0D1320]/25 to-transparent" />
                         <div className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400 text-slate-950 shadow-lg transition duration-300 group-hover:scale-110">
                           <Icon className="h-5 w-5" />
                         </div>
@@ -321,8 +369,8 @@ export default function HomePage({ config, cranes, services, media, gallery }) {
         </div>
       </section>
 
-      {/* 5. 3D TILT FLEET SHOWCASE */}
-      <section className="border-y border-white/10 bg-[#0E1422] py-20">
+      {/* 6. 3D TILT FLEET SHOWCASE WITH QUICK-SPEC MODAL */}
+      <section className="border-y border-white/10 bg-[#0B101B] py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
@@ -363,7 +411,7 @@ export default function HomePage({ config, cranes, services, media, gallery }) {
             {filteredCranes.map((crane, idx) => (
               <Reveal key={crane.id} delay={idx * 70}>
                 <TiltCard maxTilt={7} className="h-full rounded-2xl">
-                  <div className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#0B0F17] transition-all duration-300 hover:border-amber-400/60 hover:shadow-2xl hover:shadow-black/50">
+                  <div className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#070A10] transition-all duration-300 hover:border-amber-400/60 hover:shadow-2xl hover:shadow-black/60">
                     <div>
                       <div className="relative h-48 overflow-hidden bg-slate-900">
                         <SmartImage
@@ -371,7 +419,7 @@ export default function HomePage({ config, cranes, services, media, gallery }) {
                           alt={crane.modelName}
                           className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F17] via-transparent to-transparent" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#070A10] via-transparent to-transparent" />
                         <span
                           className={`absolute right-3 top-3 rounded-full px-3 py-1 text-[10px] font-extrabold uppercase shadow ${
                             crane.status === 'AVAILABLE'
@@ -403,12 +451,21 @@ export default function HomePage({ config, cranes, services, media, gallery }) {
                       </div>
                     </div>
 
-                    <div className="p-5 pt-0">
+                    <div className="flex gap-2 p-5 pt-0">
+                      <button
+                        type="button"
+                        onClick={() => setActiveCraneModal(crane)}
+                        aria-label={`Inspect specs for ${crane.modelName}`}
+                        className="cursor-pointer rounded-xl border border-white/10 bg-slate-900 px-3 py-3 text-slate-300 transition hover:border-amber-400/50 hover:text-amber-300"
+                        title="Quick Specs"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </button>
                       <Link
                         to={`/quote?crane=${encodeURIComponent(`${crane.modelName} (${crane.capacity})`)}`}
-                        className="btn-shimmer block w-full rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 py-3 text-center text-xs font-extrabold uppercase text-slate-950 transition hover:brightness-105"
+                        className="btn-shimmer flex-1 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 py-3 text-center text-xs font-extrabold uppercase text-slate-950 transition hover:brightness-105"
                       >
-                        Book This Crane
+                        Book Crane
                       </Link>
                     </div>
                   </div>
@@ -419,7 +476,7 @@ export default function HomePage({ config, cranes, services, media, gallery }) {
         </div>
       </section>
 
-      {/* 6. ANIMATED WORK GALLERY MARQUEE */}
+      {/* 7. ANIMATED WORK GALLERY MARQUEE */}
       <section className="py-20">
         <div className="mx-auto mb-8 flex max-w-7xl flex-wrap items-end justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div>
@@ -440,7 +497,7 @@ export default function HomePage({ config, cranes, services, media, gallery }) {
         <WorkPhotoMarquee photos={gallery} />
       </section>
 
-      {/* 7. 4-STEP DISPATCH PROCESS */}
+      {/* 8. 4-STEP DISPATCH PROCESS */}
       <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
         <Reveal>
           <div className="mb-12 text-center">
@@ -456,7 +513,7 @@ export default function HomePage({ config, cranes, services, media, gallery }) {
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {PROCESS_STEPS.map((st, idx) => (
             <Reveal key={st.num} delay={idx * 90}>
-              <div className="relative h-full rounded-2xl border border-white/10 bg-[#111726] p-6 transition hover:-translate-y-1 hover:border-amber-400/50">
+              <div className="glass-panel relative h-full rounded-2xl p-6 transition hover:-translate-y-1 hover:border-amber-400/50">
                 <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 font-display text-xl font-extrabold text-slate-950 shadow-lg shadow-amber-500/20">
                   {st.num}
                 </div>
@@ -470,8 +527,8 @@ export default function HomePage({ config, cranes, services, media, gallery }) {
         </div>
       </section>
 
-      {/* 8. TESTIMONIALS + BOTTOM CTA */}
-      <section className="border-t border-white/10 bg-[#0E1422] py-20">
+      {/* 9. TESTIMONIALS + BOTTOM CTA */}
+      <section className="border-t border-white/10 bg-[#0B101B] py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <h2 className="font-display mb-12 text-center text-4xl font-extrabold uppercase text-white sm:text-5xl">
@@ -482,7 +539,7 @@ export default function HomePage({ config, cranes, services, media, gallery }) {
           <div className="grid gap-6 md:grid-cols-3">
             {TESTIMONIALS.map((t, idx) => (
               <Reveal key={t.id} delay={idx * 90}>
-                <div className="h-full rounded-2xl border border-white/10 bg-[#0B0F17] p-7 transition hover:border-amber-400/40">
+                <div className="glass-panel h-full rounded-2xl p-7 transition hover:border-amber-400/40">
                   <div className="mb-3 text-sm tracking-widest text-amber-400">★★★★★</div>
                   <p className="text-sm italic leading-relaxed text-slate-300">"{t.quote}"</p>
                   <div className="mt-5 border-t border-white/10 pt-4">
@@ -501,7 +558,7 @@ export default function HomePage({ config, cranes, services, media, gallery }) {
                   Need a Hydra or Farana Crane Today?
                 </h3>
                 <p className="mt-1 text-sm font-semibold text-slate-900">
-                  Instant rate estimate and 24/7 mobilization across Barshi, Solapur &amp; MIDC hubs.
+                  Instant rate estimate and 24/7 mobilization across {config.serviceArea}.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
@@ -522,6 +579,12 @@ export default function HomePage({ config, cranes, services, media, gallery }) {
           </Reveal>
         </div>
       </section>
+
+      <CraneDetailModal
+        crane={activeCraneModal}
+        config={config}
+        onClose={() => setActiveCraneModal(null)}
+      />
     </div>
   );
 }

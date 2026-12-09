@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --bg-base: #0B0F17;
-  --bg-card: #121826;
+  --bg-base: #070A10;
+  --bg-elevated: #0E1420;
   --accent-gold: #F59E0B;
   --accent-yellow: #FACC15;
 }
@@ -25,10 +25,24 @@ html {
   }
 }
 
+/* Layered studio spotlight & subtle ambient mesh */
 .hero-spotlight {
   background:
-    radial-gradient(ellipse 65% 50% at 75% 25%, rgba(245, 158, 11, 0.16), transparent 70%),
-    radial-gradient(ellipse 50% 45% at 15% 80%, rgba(250, 204, 21, 0.08), transparent 70%);
+    radial-gradient(ellipse 65% 55% at 78% 22%, rgba(245, 158, 11, 0.18), transparent 70%),
+    radial-gradient(ellipse 45% 45% at 15% 82%, rgba(250, 204, 21, 0.10), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 50% 50%, rgba(16, 185, 129, 0.05), transparent 70%);
+}
+
+.section-ambient {
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(245, 158, 11, 0.07), transparent 70%);
+}
+
+.glass-panel {
+  background: linear-gradient(145deg, rgba(19, 26, 41, 0.85), rgba(10, 14, 23, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(18px);
 }
 
 .hazard-stripe {
@@ -36,8 +50,8 @@ html {
     -45deg,
     #FACC15,
     #FACC15 14px,
-    #111827 14px,
-    #111827 28px
+    #0B0F17 14px,
+    #0B0F17 28px
   );
 }
 
@@ -59,13 +73,13 @@ html {
 
 @keyframes floatSlow {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
+  50% { transform: translateY(-7px); }
 }
 
 @keyframes fadeUpIn {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(22px);
   }
   to {
     opacity: 1;
@@ -76,6 +90,16 @@ html {
 @keyframes marqueeScroll {
   0% { transform: translate3d(0, 0, 0); }
   100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes tickerScroll {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes slideProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 .animate-ken-burns {
@@ -100,13 +124,28 @@ html {
   animation: fadeUpIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.animate-slide-progress {
+  transform-origin: left center;
+  animation: slideProgress 5.5s linear forwards;
+}
+
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marqueeScroll 36s linear infinite;
+  animation: marqueeScroll 38s linear infinite;
 }
 
 .marquee-wrapper:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: tickerScroll 28s linear infinite;
+}
+
+.ticker-wrapper:hover .ticker-track {
   animation-play-state: paused;
 }
 
@@ -122,11 +161,11 @@ html {
   background: linear-gradient(
     110deg,
     transparent 20%,
-    rgba(255, 255, 255, 0.35) 50%,
+    rgba(255, 255, 255, 0.38) 50%,
     transparent 80%
   );
   transform: translateX(-120%);
-  transition: transform 0.6s ease;
+  transition: transform 0.65s ease;
 }
 
 .btn-shimmer:hover::after {
@@ -142,7 +181,9 @@ html {
   .animate-boom-lift,
   .animate-float-slow,
   .animate-fade-up,
-  .marquee-track {
+  .animate-slide-progress,
+  .marquee-track,
+  .ticker-track {
     animation: none;
   }
 }

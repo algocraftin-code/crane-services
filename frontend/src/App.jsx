@@ -82,7 +82,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <div className="min-h-screen flex flex-col bg-[#0B0F17] text-slate-100">
+      <div className="min-h-screen flex flex-col bg-[#070A10] text-slate-100">
         <Navbar config={config} availableCount={availableCount} />
         <main className="flex-grow">
           <Routes>

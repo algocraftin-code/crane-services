@@ -1,13 +1,26 @@
-import React, { useState } from 'react';
-import { MapPin, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { MapPin, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Reveal } from '../components/MotionPrimitives';
 import SmartImage from '../components/SmartImage';
 import TiltCard from '../components/TiltCard';
 
 export default function GalleryPage({ gallery = [] }) {
   const [filter, setFilter] = useState('ALL');
-  const [selected, setSelected] = useState(null);
+  const [selectedIdx, setSelectedIdx] = useState(null);
   const items = gallery.filter((g) => filter === 'ALL' || g.category === filter);
+
+  useEffect(() => {
+    if (selectedIdx === null || items.length === 0) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setSelectedIdx(null);
+      if (e.key === 'ArrowRight') setSelectedIdx((i) => (i + 1) % items.length);
+      if (e.key === 'ArrowLeft') setSelectedIdx((i) => (i - 1 + items.length) % items.length);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedIdx, items.length]);
+
+  const selected = selectedIdx !== null ? items[selectedIdx] : null;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 animate-fade-up">
@@ -26,7 +39,10 @@ export default function GalleryPage({ gallery = [] }) {
             <button
               key={cat}
               type="button"
-              onClick={() => setFilter(cat)}
+              onClick={() => {
+                setFilter(cat);
+                setSelectedIdx(null);
+              }}
               className={`cursor-pointer rounded-lg px-4 py-2 text-xs font-bold uppercase transition ${
                 filter === cat
                   ? 'bg-amber-400 text-slate-950 shadow'
@@ -45,8 +61,8 @@ export default function GalleryPage({ gallery = [] }) {
             <TiltCard maxTilt={6} className="rounded-2xl">
               <button
                 type="button"
-                onClick={() => setSelected(item)}
-                className="group w-full cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-[#111726] text-left transition-all duration-300 hover:border-amber-400/60 hover:shadow-2xl"
+                onClick={() => setSelectedIdx(idx)}
+                className="glass-panel group w-full cursor-pointer overflow-hidden rounded-2xl text-left transition-all duration-300 hover:border-amber-400/60"
               >
                 <div className="relative h-64 overflow-hidden bg-slate-900">
                   <SmartImage
@@ -54,7 +70,7 @@ export default function GalleryPage({ gallery = [] }) {
                     alt={item.title}
                     className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#111726] via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0D1320] via-transparent to-transparent" />
                   {item.tonnage && (
                     <span className="absolute right-3 top-3 rounded-full bg-slate-950/85 px-3 py-1 text-[11px] font-bold text-amber-400 backdrop-blur">
                       {item.tonnage}
@@ -80,40 +96,62 @@ export default function GalleryPage({ gallery = [] }) {
 
       {selected && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
           role="dialog"
           aria-modal="true"
-          onClick={() => setSelected(null)}
+          onClick={() => setSelectedIdx(null)}
         >
           <div
-            className="animate-fade-up w-full max-w-2xl overflow-hidden rounded-3xl border border-white/15 bg-[#111726] shadow-2xl"
+            className="animate-fade-up glass-panel relative w-full max-w-3xl overflow-hidden rounded-3xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <img
-              src={selected.imageUrl}
-              alt={selected.title}
-              className="max-h-[65vh] w-full object-cover"
-            />
-            <div className="flex items-center justify-between gap-4 p-6">
-              <div>
-                <div className="text-xs font-extrabold uppercase text-amber-400">
-                  {selected.category.replace('_', ' ')} {selected.tonnage ? `· ${selected.tonnage}` : ''}
-                </div>
-                <h3 className="font-display text-2xl font-extrabold text-white">
-                  {selected.title}
-                </h3>
-                <p className="mt-1 flex items-center gap-1 text-xs text-slate-400">
-                  <MapPin className="h-3.5 w-3.5 text-amber-400" /> {selected.location}
-                </p>
-              </div>
+            <div className="relative bg-slate-950">
+              <img
+                src={selected.imageUrl}
+                alt={selected.title}
+                className="max-h-[68vh] w-full object-cover"
+              />
               <button
                 type="button"
-                onClick={() => setSelected(null)}
-                className="cursor-pointer rounded-xl border border-white/15 bg-slate-900 p-2.5 text-slate-300 hover:text-white"
+                onClick={() => setSelectedIdx(null)}
+                className="absolute right-3 top-3 z-10 cursor-pointer rounded-xl border border-white/15 bg-slate-950/80 p-2 text-slate-200 backdrop-blur transition hover:text-white"
                 aria-label="Close preview"
               >
                 <X className="h-5 w-5" />
               </button>
+              {items.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous photo"
+                    onClick={() =>
+                      setSelectedIdx((i) => (i - 1 + items.length) % items.length)
+                    }
+                    className="absolute left-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-slate-950/80 p-2.5 text-white backdrop-blur transition hover:bg-amber-400 hover:text-slate-950"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next photo"
+                    onClick={() => setSelectedIdx((i) => (i + 1) % items.length)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-slate-950/80 p-2.5 text-white backdrop-blur transition hover:bg-amber-400 hover:text-slate-950"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </>
+              )}
+            </div>
+            <div className="p-6">
+              <div className="text-xs font-extrabold uppercase text-amber-400">
+                {selected.category.replace('_', ' ')} {selected.tonnage ? `· ${selected.tonnage}` : ''}
+              </div>
+              <h3 className="font-display text-2xl font-extrabold text-white">
+                {selected.title}
+              </h3>
+              <p className="mt-1 flex items-center gap-1 text-xs text-slate-400">
+                <MapPin className="h-3.5 w-3.5 text-amber-400" /> {selected.location}
+              </p>
             </div>
           </div>
         </div>

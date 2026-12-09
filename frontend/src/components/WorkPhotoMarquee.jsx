@@ -1,12 +1,25 @@
-import React, { useState } from 'react';
-import { MapPin, X, Maximize2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { MapPin, X, Maximize2, ChevronLeft, ChevronRight } from 'lucide-react';
 import SmartImage from './SmartImage';
 
 export default function WorkPhotoMarquee({ photos }) {
-  const [selected, setSelected] = useState(null);
+  const [selectedIdx, setSelectedIdx] = useState(null);
+
+  useEffect(() => {
+    if (selectedIdx === null || !photos?.length) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setSelectedIdx(null);
+      if (e.key === 'ArrowRight') setSelectedIdx((i) => (i + 1) % photos.length);
+      if (e.key === 'ArrowLeft') setSelectedIdx((i) => (i - 1 + photos.length) % photos.length);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedIdx, photos]);
+
   if (!photos || photos.length === 0) return null;
 
   const looped = [...photos, ...photos];
+  const selected = selectedIdx !== null ? photos[selectedIdx] : null;
 
   return (
     <div className="relative">
@@ -16,7 +29,7 @@ export default function WorkPhotoMarquee({ photos }) {
             <button
               key={`${item.id}-${idx}`}
               type="button"
-              onClick={() => setSelected(item)}
+              onClick={() => setSelectedIdx(idx % photos.length)}
               className="group relative w-72 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-[#111726] text-left shadow-xl transition duration-300 hover:-translate-y-1.5 hover:border-amber-400/70 sm:w-80"
             >
               <div className="relative h-48 overflow-hidden bg-slate-900">
@@ -54,45 +67,67 @@ export default function WorkPhotoMarquee({ photos }) {
       </div>
 
       {/* Side edge fades */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-[#0B0F17] to-transparent sm:w-24" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-[#0B0F17] to-transparent sm:w-24" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-[#070A10] to-transparent sm:w-24" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-[#070A10] to-transparent sm:w-24" />
 
       {selected && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
           role="dialog"
           aria-modal="true"
-          onClick={() => setSelected(null)}
+          onClick={() => setSelectedIdx(null)}
         >
           <div
-            className="animate-fade-up w-full max-w-2xl overflow-hidden rounded-3xl border border-white/15 bg-[#111726] shadow-2xl"
+            className="animate-fade-up glass-panel relative w-full max-w-3xl overflow-hidden rounded-3xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <img
-              src={selected.imageUrl}
-              alt={selected.title}
-              className="max-h-[65vh] w-full object-cover"
-            />
-            <div className="flex items-center justify-between gap-4 p-6">
-              <div>
-                <div className="text-xs font-extrabold uppercase text-amber-400">
-                  {selected.category.replace('_', ' ')} {selected.tonnage ? `· ${selected.tonnage}` : ''}
-                </div>
-                <h3 className="font-display text-2xl font-extrabold text-white">
-                  {selected.title}
-                </h3>
-                <p className="mt-1 flex items-center gap-1 text-xs text-slate-400">
-                  <MapPin className="h-3.5 w-3.5 text-amber-400" /> {selected.location}
-                </p>
-              </div>
+            <div className="relative bg-slate-950">
+              <img
+                src={selected.imageUrl}
+                alt={selected.title}
+                className="max-h-[68vh] w-full object-cover"
+              />
               <button
                 type="button"
-                onClick={() => setSelected(null)}
-                className="cursor-pointer rounded-xl border border-white/15 bg-slate-900 p-2.5 text-slate-300 hover:text-white"
+                onClick={() => setSelectedIdx(null)}
+                className="absolute right-3 top-3 z-10 cursor-pointer rounded-xl border border-white/15 bg-slate-950/80 p-2 text-slate-200 backdrop-blur transition hover:text-white"
                 aria-label="Close preview"
               >
                 <X className="h-5 w-5" />
               </button>
+              {photos.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous photo"
+                    onClick={() =>
+                      setSelectedIdx((i) => (i - 1 + photos.length) % photos.length)
+                    }
+                    className="absolute left-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-slate-950/80 p-2.5 text-white backdrop-blur transition hover:bg-amber-400 hover:text-slate-950"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next photo"
+                    onClick={() => setSelectedIdx((i) => (i + 1) % photos.length)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-slate-950/80 p-2.5 text-white backdrop-blur transition hover:bg-amber-400 hover:text-slate-950"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </>
+              )}
+            </div>
+            <div className="p-6">
+              <div className="text-xs font-extrabold uppercase text-amber-400">
+                {selected.category.replace('_', ' ')} {selected.tonnage ? `· ${selected.tonnage}` : ''}
+              </div>
+              <h3 className="font-display text-2xl font-extrabold text-white">
+                {selected.title}
+              </h3>
+              <p className="mt-1 flex items-center gap-1 text-xs text-slate-400">
+                <MapPin className="h-3.5 w-3.5 text-amber-400" /> {selected.location}
+              </p>
             </div>
           </div>
         </div>
